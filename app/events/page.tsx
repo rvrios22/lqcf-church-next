@@ -13,9 +13,13 @@ export default function Page() {
     <div className="px-6">
       <h1 className="sub-header">Upcoming Events:</h1>
       {!events ? (
-        <p>Loading Events</p>
+        <div className="min-h-[75vh]">
+          <p>Loading Events</p>
+        </div>
       ) : events.length === 0 ? (
-        <>No events at this time</>
+        <div className="min-h-[75vh]">
+          <p>No events at this time.</p>
+        </div>
       ) : (
         events.map(({ _id, title, description, date }) => (
           <Event
