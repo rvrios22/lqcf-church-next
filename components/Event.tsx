@@ -16,13 +16,29 @@ function Event({ id, title, description, date }: EventProps) {
   const { isAdmin } = useAdmin();
   const [isEventEditable, setIsEventEditable] = useState(false);
 
-  // Convert Unix to YYYY-MM-DD for the input field
-  const initialDateString = new Date(date).toISOString().split("T")[0];
+  // FIX: Change this to use UTC methods so it reads the absolute calendar date
+  const getLocalDateString = (timestamp: number) => {
+    const d = new Date(timestamp);
+    const year = d.getUTCFullYear();
+    const month = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(d.getUTCDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
+  const getLocalDisplayDate = (timestamp: number) => {
+    const d = new Date(timestamp);
+    return d.toLocaleDateString(undefined, {
+      timeZone: "UTC",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+    });
+  };
 
   const [updatedEventData, setUpdatedEventData] = useState({
     title,
     description,
-    date: initialDateString,
+    date: getLocalDateString(date),
   });
 
   const handleDelete = async () => {
@@ -30,27 +46,32 @@ function Event({ id, title, description, date }: EventProps) {
 
     await fetch(`/api/delete-event`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         token: sessionStorage.getItem("admin_token"),
         id,
       }),
     });
-    // Note: No need to manually filter state.
-    // The parent's useQuery(api.monthEvents.get) will auto-update.
   };
 
   const handleEdit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // FIX 3: Parse the updated YYYY-MM-DD string into a clean midnight UTC timestamp
+    // Appending 'T00:00:00Z' prevents the browser from assuming local time execution offsets
+    const safeUtcTimestamp = new Date(
+      `${updatedEventData.date}T00:00:00Z`,
+    ).getTime();
+
     const res = await fetch(`/api/update-event`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         token: sessionStorage.getItem("admin_token"),
         id,
-        ...updatedEventData,
+        title: updatedEventData.title,
+        description: updatedEventData.description,
+        date: safeUtcTimestamp, // Send the safe timezone-locked integer
       }),
     });
 
@@ -61,9 +82,7 @@ function Event({ id, title, description, date }: EventProps) {
     <div className="py-4">
       <h2 className="text-xl font-bold">{title}</h2>
       <p className="text-slate-600">{description}</p>
-      <p className="text-sm text-slate-400">
-        {new Date(date).toLocaleDateString()}
-      </p>
+      <p className="text-sm text-slate-400">{getLocalDisplayDate(date)}</p>
 
       {isAdmin && (
         <div className="flex gap-2 mt-2">
