@@ -14,7 +14,7 @@ function Footer() {
           50800 Calle Paloma<br></br>La Quinta CA 92253
         </p>
         <h3 className="sub-header">Mailing Address:</h3>
-        <p className="general-text">P.O. Box 676 La Quinta CA 92247</p>
+        <p className="general-text">P.O. Box 6662 La Quinta CA 92248</p>
         <h3 className="sub-header">Contact Us:</h3>
         <p className="general-text">
           <a href="tel:760-564-9195">760-564-9195</a>
